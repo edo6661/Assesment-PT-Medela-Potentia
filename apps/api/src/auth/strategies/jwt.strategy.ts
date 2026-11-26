@@ -36,14 +36,11 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    if (!employee.isActive) {
-      throw new UnauthorizedException('Account inactive');
-    }
-
     return {
       id: employee.id,
       email: employee.email,
       role: employee.role,
+      isActive: employee.isActive,
     };
   }
 }
