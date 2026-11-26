@@ -62,6 +62,41 @@ export type AttendanceHistory = {
   items: AttendanceRecord[];
 };
 
+export type AdminAttendanceEmployee = {
+  id: string;
+  fullName: string;
+  email: string;
+  position: string;
+};
+
+export type AdminAttendanceItem = AttendanceRecord & {
+  employee: AdminAttendanceEmployee;
+};
+
+export type AdminAttendanceResponse = {
+  from: string;
+  to: string;
+  items: AdminAttendanceItem[];
+};
+
+export const ProfileEventType = {
+  PROFILE_PHOTO_UPDATED: 'PROFILE_PHOTO_UPDATED',
+  PROFILE_PHONE_UPDATED: 'PROFILE_PHONE_UPDATED',
+  PASSWORD_CHANGED: 'PASSWORD_CHANGED',
+} as const;
+
+export type ProfileEventType =
+  (typeof ProfileEventType)[keyof typeof ProfileEventType];
+
+export type ProfileEventMessage = {
+  eventId: string;
+  eventType: ProfileEventType;
+  actorId: string;
+  actorName: string;
+  payload: Record<string, unknown>;
+  timestamp: string;
+};
+
 export type ApiErrorBody = {
   statusCode: number;
   message: string | string[];

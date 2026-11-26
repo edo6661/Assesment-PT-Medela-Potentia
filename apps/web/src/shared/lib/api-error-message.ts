@@ -8,6 +8,7 @@ const KNOWN_MESSAGES: Record<string, string> = {
     'Foto harus berformat JPEG, PNG, atau WebP',
   'Unsupported photo type': 'Format foto tidak didukung',
   'Employee not found': 'Karyawan tidak ditemukan',
+  'Email already exists': 'Email sudah terdaftar',
 };
 
 export function toUserFacingApiMessage(message: string): string {

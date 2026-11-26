@@ -27,7 +27,7 @@ import {
   toJakartaMonthStart,
 } from '@/shared/lib/datetime';
 import { getAttendanceHistory } from '@/features/portal/attendance/api';
-import { attendanceStatusLabel } from '@/features/portal/attendance/lib/status-label';
+import { attendanceStatusLabel } from '@/shared/lib/attendance-status';
 
 export function SummaryPage() {
   const [from, setFrom] = useState(() => toJakartaMonthStart());

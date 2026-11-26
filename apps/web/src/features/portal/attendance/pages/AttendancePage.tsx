@@ -17,7 +17,7 @@ import {
   checkOutAttendance,
   getAttendanceToday,
 } from '@/features/portal/attendance/api';
-import { attendanceStatusLabel } from '@/features/portal/attendance/lib/status-label';
+import { attendanceStatusLabel } from '@/shared/lib/attendance-status';
 
 export function AttendancePage() {
   const [today, setToday] = useState<AttendanceToday | null>(null);

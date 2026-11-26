@@ -1,4 +1,5 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { useAdminProfileAlerts } from '@/features/admin/realtime/useAdminProfileAlerts';
 import { Button } from '@/shared/components/ui/button';
 import { useAuth } from '@/shared/auth/AuthContext';
 import { cn } from '@/shared/lib/utils';
@@ -9,8 +10,10 @@ const navItems = [
 ];
 
 export function AdminLayout() {
-  const { user, logout } = useAuth();
+  const { user, token, logout } = useAuth();
   const navigate = useNavigate();
+
+  useAdminProfileAlerts(token);
 
   function handleLogout() {
     logout();
