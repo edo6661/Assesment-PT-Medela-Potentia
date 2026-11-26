@@ -1,11 +1,9 @@
+import './load-env.js';
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module.js';
 import { getUploadDir } from './common/utils/upload-path.js';
-import { loadRootEnv } from './load-env.js';
-
-loadRootEnv();
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
