@@ -10,6 +10,10 @@
   "scripts": {
     "api:dev": "npm run start:dev -w @medela/api",
     "worker:dev": "npm run start:dev -w @medela/audit-worker",
-    "web:dev": "npm run dev -w @medela/web"
+    "web:dev": "npm run dev -w @medela/web",
+    "prisma:generate": "npm run prisma:generate -w @medela/api --",
+    "prisma:migrate": "npm run prisma:migrate -w @medela/api --",
+    "prisma:migrate:deploy": "npm run prisma:migrate:deploy -w @medela/api --",
+    "prisma:seed": "npm run prisma:seed -w @medela/api --"
   }
 }
