@@ -8,6 +8,7 @@ docker compose up -d
 npm install
 npm run prisma:migrate
 npm run prisma:seed
+npm run prisma:migrate:audit
 npm run api:dev      # http://localhost:3000
 npm run worker:dev
 npm run web:dev      # http://localhost:5173
@@ -31,7 +32,10 @@ Passwords are stored as bcrypt hashes (cost 10).
 
 ```bash
 npm run prisma:generate
-npm run prisma:migrate          # migrate dev
-npm run prisma:migrate:deploy   # migrate deploy
+npm run prisma:migrate          # migrate dev (main DB)
+npm run prisma:migrate:deploy   # migrate deploy (main DB)
 npm run prisma:seed
+npm run prisma:generate:audit
+npm run prisma:migrate:audit          # migrate dev (audit DB)
+npm run prisma:migrate:deploy:audit   # migrate deploy (audit DB)
 ```

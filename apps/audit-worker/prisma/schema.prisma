@@ -1,0 +1,25 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../../../node_modules/@prisma/audit-client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("AUDIT_DATABASE_URL")
+}
+
+enum AuditEventType {
+  PROFILE_PHOTO_UPDATED
+  PROFILE_PHONE_UPDATED
+  PASSWORD_CHANGED
+}
+
+model AuditLog {
+  id        String         @id @default(uuid()) @db.Uuid
+  eventId   String         @unique @db.Uuid
+  eventType AuditEventType
+  actorId   String
+  actorName String?
+  payload   Json
+  timestamp DateTime
+}

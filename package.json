@@ -14,6 +14,9 @@
     "prisma:generate": "npm run prisma:generate -w @medela/api --",
     "prisma:migrate": "npm run prisma:migrate -w @medela/api --",
     "prisma:migrate:deploy": "npm run prisma:migrate:deploy -w @medela/api --",
-    "prisma:seed": "npm run prisma:seed -w @medela/api --"
+    "prisma:seed": "npm run prisma:seed -w @medela/api --",
+    "prisma:generate:audit": "npm run prisma:generate -w @medela/audit-worker",
+    "prisma:migrate:audit": "npm run prisma:migrate -w @medela/audit-worker --",
+    "prisma:migrate:deploy:audit": "npm run prisma:migrate:deploy -w @medela/audit-worker"
   }
 }
