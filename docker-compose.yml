@@ -1,0 +1,69 @@
+services:
+  postgres-main:
+    image: postgres:16-alpine
+    container_name: medela-postgres-main
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_MAIN_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_MAIN_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_MAIN_DB:-medela_main}
+    ports:
+      - "${POSTGRES_MAIN_PORT:-5432}:5432"
+    volumes:
+      - postgres_main_data:/var/lib/postgresql/data
+    networks:
+      - medela-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_MAIN_USER:-postgres} -d ${POSTGRES_MAIN_DB:-medela_main}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  postgres-audit:
+    image: postgres:16-alpine
+    container_name: medela-postgres-audit
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_AUDIT_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_AUDIT_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_AUDIT_DB:-medela_audit}
+    ports:
+      - "${POSTGRES_AUDIT_PORT:-5433}:5432"
+    volumes:
+      - postgres_audit_data:/var/lib/postgresql/data
+    networks:
+      - medela-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_AUDIT_USER:-postgres} -d ${POSTGRES_AUDIT_DB:-medela_audit}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    container_name: medela-rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-guest}
+    ports:
+      - "${RABBITMQ_PORT:-5672}:5672"
+      - "${RABBITMQ_MGMT_PORT:-15672}:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - medela-net
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_main_data:
+  postgres_audit_data:
+  rabbitmq_data:
+
+networks:
+  medela-net:
+    driver: bridge
