@@ -14,7 +14,11 @@ services:
     networks:
       - medela-net
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_MAIN_USER:-postgres} -d ${POSTGRES_MAIN_DB:-medela_main}"]
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_MAIN_USER:-postgres} -d ${POSTGRES_MAIN_DB:-medela_main}",
+        ]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -34,7 +38,11 @@ services:
     networks:
       - medela-net
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_AUDIT_USER:-postgres} -d ${POSTGRES_AUDIT_DB:-medela_audit}"]
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_AUDIT_USER:-postgres} -d ${POSTGRES_AUDIT_DB:-medela_audit}",
+        ]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -51,6 +59,7 @@ services:
       - "${RABBITMQ_MGMT_PORT:-15672}:15672"
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
+      - ./docker/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
     networks:
       - medela-net
     healthcheck:
@@ -59,10 +68,89 @@ services:
       timeout: 5s
       retries: 10
 
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: medela-api
+    restart: unless-stopped
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      TZ: ${TZ:-Asia/Jakarta}
+      DATABASE_URL: postgresql://${POSTGRES_MAIN_USER:-postgres}:${POSTGRES_MAIN_PASSWORD:-postgres}@postgres-main:5432/${POSTGRES_MAIN_DB:-medela_main}?schema=public
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASSWORD:-guest}@rabbitmq:5672
+      RABBITMQ_QUEUE: ${RABBITMQ_QUEUE:-audit.profile_events}
+      API_PORT: "3000"
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-real-deploy}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-8h}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
+      UPLOAD_DIR: /app/uploads
+      MAX_UPLOAD_BYTES: ${MAX_UPLOAD_BYTES:-2097152}
+    ports:
+      - "${API_PORT:-3000}:3000"
+    volumes:
+      - api_uploads:/app/uploads
+    depends_on:
+      postgres-main:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - medela-net
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "wget",
+          "-qO-",
+          "http://127.0.0.1:3000/api/v1/health",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+
+  audit-worker:
+    build:
+      context: .
+      dockerfile: apps/audit-worker/Dockerfile
+    container_name: medela-audit-worker
+    restart: unless-stopped
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      TZ: ${TZ:-Asia/Jakarta}
+      AUDIT_DATABASE_URL: postgresql://${POSTGRES_AUDIT_USER:-postgres}:${POSTGRES_AUDIT_PASSWORD:-postgres}@postgres-audit:5432/${POSTGRES_AUDIT_DB:-medela_audit}?schema=public
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASSWORD:-guest}@rabbitmq:5672
+      RABBITMQ_QUEUE: ${RABBITMQ_QUEUE:-audit.profile_events}
+    depends_on:
+      postgres-audit:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - medela-net
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:3000}
+    container_name: medela-web
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-5173}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - medela-net
+
 volumes:
   postgres_main_data:
   postgres_audit_data:
   rabbitmq_data:
+  api_uploads:
 
 networks:
   medela-net:
