@@ -11,6 +11,7 @@ import { loginRequest, type LoginPayload } from '@/features/auth/api';
 import type { AuthUser } from '@/shared/api/types';
 import {
   clearAuthSession,
+  getAccessToken,
   readAuthSession,
   setAuthSession,
   subscribeAuthStorage,
@@ -22,6 +23,7 @@ type AuthContextValue = {
   isAuthenticated: boolean;
   login: (payload: LoginPayload) => Promise<AuthUser>;
   logout: () => void;
+  updateUser: (user: AuthUser) => void;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -45,6 +47,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     clearAuthSession();
   }, []);
 
+  const updateUser = useCallback((nextUser: AuthUser) => {
+    const currentToken = getAccessToken();
+    if (!currentToken) {
+      return;
+    }
+    setAuthSession(currentToken, nextUser);
+  }, []);
+
   const value = useMemo<AuthContextValue>(
     () => ({
       token,
@@ -52,8 +62,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isAuthenticated: Boolean(token && user),
       login,
       logout,
+      updateUser,
     }),
-    [token, user, login, logout],
+    [token, user, login, logout, updateUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

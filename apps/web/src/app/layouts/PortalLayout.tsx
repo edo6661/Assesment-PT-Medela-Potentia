@@ -4,9 +4,9 @@ import { useAuth } from '@/shared/auth/AuthContext';
 import { cn } from '@/shared/lib/utils';
 
 const navItems = [
-  { to: '/portal/profile', label: 'Profile' },
-  { to: '/portal/attendance', label: 'Attendance' },
-  { to: '/portal/attendance/summary', label: 'Summary' },
+  { to: '/portal/profile', label: 'Profil' },
+  { to: '/portal/attendance', label: 'Absen' },
+  { to: '/portal/attendance/summary', label: 'Summary Absen' },
 ];
 
 export function PortalLayout() {
@@ -24,7 +24,7 @@ export function PortalLayout() {
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-4">
           <div>
             <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              Employee Portal
+              Portal Karyawan
             </p>
             <h1 className="text-lg font-semibold">Medela Potentia</h1>
           </div>
@@ -34,7 +34,7 @@ export function PortalLayout() {
               <p className="text-muted-foreground">{user?.email}</p>
             </div>
             <Button variant="outline" onClick={handleLogout}>
-              Logout
+              Keluar
             </Button>
           </div>
         </div>
@@ -43,9 +43,10 @@ export function PortalLayout() {
             <NavLink
               key={item.to}
               to={item.to}
+              end={item.to === '/portal/attendance'}
               className={({ isActive }) =>
                 cn(
-                  'rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground',
+                  'rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground',
                   isActive && 'bg-accent text-accent-foreground',
                 )
               }
