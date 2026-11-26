@@ -4,15 +4,15 @@ Full-stack assessment app with an **Employee Portal** (`/portal`), **Admin HRD**
 
 ## Stack
 
-| Layer | Choice |
-| --- | --- |
-| Runtime | Node.js 26 LTS |
-| API | NestJS + Prisma + PostgreSQL (main) |
-| Audit worker | NestJS consumer + PostgreSQL (audit) |
-| Queue / realtime | RabbitMQ 4 + Socket.io |
-| Web | React 19 + Vite + Tailwind CSS v4 + shadcn/ui |
-| Auth | JWT access token (8h) + role claims |
-| Orchestration | Docker Compose |
+| Layer            | Choice                                        |
+| ---------------- | --------------------------------------------- |
+| Runtime          | Node.js 26 LTS                                |
+| API              | NestJS + Prisma + PostgreSQL (main)           |
+| Audit worker     | NestJS consumer + PostgreSQL (audit)          |
+| Queue / realtime | RabbitMQ 4 + Socket.io                        |
+| Web              | React 19 + Vite + Tailwind CSS v4 + shadcn/ui |
+| Auth             | JWT access token (8h) + role claims           |
+| Orchestration    | Docker Compose                                |
 
 ## Architecture
 
@@ -31,7 +31,7 @@ Full-stack assessment app with an **Employee Portal** (`/portal`), **Admin HRD**
 ## Repository structure
 
 ```
-pt-mendela-potentia/
+pt-medela-potentia/
 ├── apps/
 │   ├── api/             # NestJS REST + Socket.io gateway
 │   ├── audit-worker/    # RabbitMQ consumer → audit DB
@@ -45,14 +45,14 @@ pt-mendela-potentia/
 
 ## Ports
 
-| Service | Host port |
-| --- | --- |
-| Web | `5173` |
-| API | `3000` |
-| Postgres main | `5432` |
-| Postgres audit | `5433` |
-| RabbitMQ AMQP | `5672` |
-| RabbitMQ management | `15672` |
+| Service             | Host port |
+| ------------------- | --------- |
+| Web                 | `5173`    |
+| API                 | `3000`    |
+| Postgres main       | `5432`    |
+| Postgres audit      | `5433`    |
+| RabbitMQ AMQP       | `5672`    |
+| RabbitMQ management | `15672`   |
 
 ## Quick start (Docker — recommended)
 
@@ -74,9 +74,9 @@ Seed accounts are upserted every time the API container starts (passwords/profil
 
 Open:
 
-- App: http://localhost:5173
-- API health: http://localhost:3000/api/v1/health
-- RabbitMQ management: http://localhost:15672 (`guest` / `guest`)
+- App: [http://localhost:5173](http://localhost:5173)
+- API health: [http://localhost:3000/api/v1/health](http://localhost:3000/api/v1/health)
+- RabbitMQ management: [http://localhost:15672](http://localhost:15672) (`guest` / `guest`)
 
 Stop:
 
@@ -124,11 +124,11 @@ npm run prisma:migrate:deploy:audit   # migrate deploy (audit)
 
 ## Seed accounts
 
-| Email | Password | Role |
-| --- | --- | --- |
-| `admin@medela.local` | `Admin123!` | HRD_ADMIN |
-| `employee1@medela.local` | `Employee123!` | EMPLOYEE |
-| `employee2@medela.local` | `Employee123!` | EMPLOYEE |
+| Email                    | Password       | Role      |
+| ------------------------ | -------------- | --------- |
+| `admin@medela.local`     | - `Admin123!`  | HRD_ADMIN |
+| `employee1@medela.local` | `Employee123!` | EMPLOYEE  |
+| `employee2@medela.local` | `Employee123!` | EMPLOYEE  |
 
 Passwords are stored as bcrypt hashes (cost 10). Seed is idempotent (upsert).
 
